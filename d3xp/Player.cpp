@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "sys/platform.h"
 #include "idlib/LangDict.h"
+#include "idlib/geometry/JointTransform.h"
 #include "framework/async/NetworkSystem.h"
 #include "framework/DeclEntityDef.h"
 #include "renderer/RenderSystem.h"
@@ -3437,7 +3438,19 @@ void idPlayer::UpdateCustomHead( void ) {
 
 		animator.GetJointTransform( joint, gameLocal.time, origin, axis );
 		headEnt->SetOrigin( renderEntity.origin + ( origin + modelOffset ) * renderEntity.axis );
-		headEnt->SetAxis( renderEntity.axis );
+
+		// binding keeps the current angle between the head and the joint, and the player can be in
+		// the middle of any animation. The head is upright in the first frame of the idle animation,
+		// so start with how far the joint has turned away from that.
+		idMat3 uprightAxis = axis;
+		const idAnim *idleAnim = animator.ModelDef()->GetAnim( animator.GetAnim( "idle" ) );
+		if ( idleAnim ) {
+			int numJoints = animator.NumJoints();
+			idJointMat *joints = ( idJointMat * )_alloca16( numJoints * sizeof( joints[ 0 ] ) );
+			gameEdit->ANIM_CreateAnimFrame( animator.ModelHandle(), idleAnim->MD5Anim( 0 ), numJoints, joints, 1, vec3_origin, false );
+			uprightAxis = joints[ joint ].ToMat3();
+		}
+		headEnt->SetAxis( uprightAxis.Transpose() * axis * renderEntity.axis );
 		headEnt->BindToJoint( this, joint, true );
 
 		headEnt->GetRenderEntity()->suppressSurfaceInViewID = entityNumber + 1;
