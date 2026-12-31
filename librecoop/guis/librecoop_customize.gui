@@ -8,6 +8,11 @@ windowDef Desktop
 	visible		1
 	menugui		1
 
+	// Keep the 4:3 shape in the middle of a wide screen with an anchor (4 is the center) instead of
+	// the automatic scaling of menus. dhewm3 1.5.5 misplaces clicks on sliders with the latter.
+	scaleto43	0
+	cstAnchor	4
+
 	onESC {
 		set "cmd" "close" ;
 	}
