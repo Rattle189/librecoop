@@ -3464,6 +3464,13 @@ void idPlayer::UpdateCustomHead( void ) {
 		}
 	}
 
+	// heads can use the player's color in their material
+	idVec3 headColor;
+	headEnt->GetColor( headColor );
+	if ( headColor != colorBar ) {
+		headEnt->SetColor( colorBar );
+	}
+
 	// the power-up skins bring their own helmet, and the stock heads can't burn away with the body
 	visible = !fl.hidden && !powerUpSkin;
 	if ( doingDeathSkin && gameLocal.time * 0.001f - renderEntity.shaderParms[ SHADERPARM_TIME_OF_DEATH ] > CUSTOM_HEAD_DEATH_TIME ) {
