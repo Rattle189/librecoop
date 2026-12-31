@@ -123,6 +123,7 @@ idMultiplayerGame::idMultiplayerGame() {
 	mainGui = NULL;
 	mapList = NULL;
 	msgmodeGui = NULL;
+	customizeGui = NULL;
 	lastGameType = GAME_SP;
 
 #ifdef CTF
@@ -212,6 +213,8 @@ void idMultiplayerGame::Reset() {
 	SetMenuSkin();
 	msgmodeGui = uiManager->FindGui( "guis/mpmsgmode.gui", true, false, true );
 	msgmodeGui->SetStateBool( "gameDraw", true );
+	customizeGui = uiManager->FindGui( "guis/librecoop_customize.gui", true, false, true );
+	customizeGui->SetStateBool( "gameDraw", true );
 	ClearGuis();
 	ClearChatData();
 	warmupEndTime = 0;
@@ -295,6 +298,7 @@ void idMultiplayerGame::Clear() {
 	guiChat = NULL;
 	mainGui = NULL;
 	msgmodeGui = NULL;
+	customizeGui = NULL;
 	if ( mapList ) {
 		uiManager->FreeListGUI( mapList );
 		mapList = NULL;
@@ -2219,6 +2223,10 @@ idUserInterface* idMultiplayerGame::StartMenu( void ) {
 		msgmodeGui->Activate( true, gameLocal.time );
 		cvarSystem->SetCVarBool( "ui_chat", true );
 		return msgmodeGui;
+	} else if ( currentMenu == 3 ) {
+		UpdateCustomizeGui();
+		customizeGui->Activate( true, gameLocal.time );
+		return customizeGui;
 	}
 	return NULL;
 }
@@ -2234,6 +2242,8 @@ void idMultiplayerGame::DisableMenu( void ) {
 		mainGui->Activate( false, gameLocal.time );
 	} else if ( currentMenu == 2 ) {
 		msgmodeGui->Activate( false, gameLocal.time );
+	} else if ( currentMenu == 3 ) {
+		customizeGui->Activate( false, gameLocal.time );
 	}
 	currentMenu = 0;
 	nextMenu = 0;
@@ -2275,6 +2285,8 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 	assert( currentMenu );
 	if ( currentMenu == 1 ) {
 		currentGui = mainGui;
+	} else if ( currentMenu == 3 ) {
+		currentGui = customizeGui;
 	} else {
 		currentGui = msgmodeGui;
 	}
@@ -2335,6 +2347,17 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 				cvarSystem->SetCVarString( "ui_skin", skin );
 			}
 			SetMenuSkin();
+			if ( currentMenu == 1 ) {
+				// the color tiles of the stock menu lead to the full set of options
+				OpenCustomizeMenu();
+				return NULL;
+			}
+			continue;
+		} else if (	!idStr::Icmp( cmd, "nextHead" ) ) {
+			CycleHead( 1 );
+			continue;
+		} else if (	!idStr::Icmp( cmd, "previousHead" ) ) {
+			CycleHead( -1 );
 			continue;
 		} else if (	!idStr::Icmp( cmd, "quit" )	) {
 			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "quit\n"	);
@@ -2557,6 +2580,9 @@ bool idMultiplayerGame::Draw( int clientNum ) {
 		if ( currentMenu == 1 ) {
 			UpdateMainGui();
 			mainGui->Redraw( gameLocal.time );
+		} else if ( currentMenu == 3 ) {
+			UpdateCustomizeGui();
+			customizeGui->Redraw( gameLocal.time );
 		} else {
 			msgmodeGui->Redraw( gameLocal.time );
 		}
@@ -3322,6 +3348,80 @@ void idMultiplayerGame::MessageMode_f( const idCmdArgs &args ) {
 
 /*
 ================
+idMultiplayerGame::CustomizePlayer_f
+================
+*/
+void idMultiplayerGame::CustomizePlayer_f( const idCmdArgs &args ) {
+	if ( !gameLocal.isMultiplayer ) {
+		common->Printf( "customizePlayer: only valid in multiplayer\n" );
+		return;
+	}
+	if ( !gameLocal.mpGame.customizeGui ) {
+		common->Printf( "no local client\n" );
+		return;
+	}
+	gameLocal.mpGame.OpenCustomizeMenu();
+}
+
+/*
+================
+idMultiplayerGame::OpenCustomizeMenu
+================
+*/
+void idMultiplayerGame::OpenCustomizeMenu( void ) {
+	if ( currentMenu ) {
+		DisableMenu();
+	}
+	nextMenu = 3;
+	// let the session know that we want our ingame main menu opened
+	gameLocal.sessionCommand = "game_startmenu";
+}
+
+/*
+================
+idMultiplayerGame::UpdateCustomizeGui
+================
+*/
+void idMultiplayerGame::UpdateCustomizeGui( void ) {
+	idStr skin = cvarSystem->GetCVarString( "ui_skin" );
+
+	for ( int i = 0; ui_skinArgs[ i ]; i++ ) {
+		idStr color = ui_skinArgs[ i ];
+		color.StripLeadingOnce( "skins/characters/player/marine_mp" );
+		customizeGui->SetStateBool( va( "selected%s", color.c_str() ), skin.Icmp( ui_skinArgs[ i ] ) == 0 );
+	}
+
+	const idDeclEntityDef *headDef = idPlayer::FindHead( cvarSystem->GetCVarString( "ui_playerhead" ) );
+	if ( !headDef ) {
+		headDef = idPlayer::HeadByIndex( 0 );
+	}
+	customizeGui->SetStateString( "head_name", headDef ? headDef->dict.GetString( "head_name", headDef->GetName() ) : "" );
+	customizeGui->StateChanged( gameLocal.time );
+}
+
+/*
+================
+idMultiplayerGame::CycleHead
+================
+*/
+void idMultiplayerGame::CycleHead( int step ) {
+	int num = idPlayer::NumHeads();
+	int current = 0;
+
+	if ( !num ) {
+		return;
+	}
+	for ( int i = 0; i < num; i++ ) {
+		if ( !idStr::Icmp( idPlayer::HeadByIndex( i )->GetName(), cvarSystem->GetCVarString( "ui_playerhead" ) ) ) {
+			current = i;
+			break;
+		}
+	}
+	cvarSystem->SetCVarString( "ui_playerhead", idPlayer::HeadByIndex( ( current + step + num ) % num )->GetName() );
+}
+
+/*
+================
 idMultiplayerGame::MessageMode
 ================
 */
@@ -4028,6 +4128,15 @@ void idMultiplayerGame::Precache( void ) {
 
 	for ( i = 0; ui_skinArgs[ i ]; i++ ) {
 		declManager->FindSkin( ui_skinArgs[ i ], false );
+		declManager->FindSkin( va( "%s_nohelmet", ui_skinArgs[ i ] ), false );
+	}
+
+	// player heads
+	for ( i = 0; i < idPlayer::NumHeads(); i++ ) {
+		const char *headModel = idPlayer::HeadByIndex( i )->dict.GetString( "head_model" );
+		if ( headModel[ 0 ] ) {
+			declManager->FindType( DECL_MODELDEF, headModel, false );
+		}
 	}
 	// MP game sounds
 	for ( i = 0; i < SND_COUNT; i++ ) {

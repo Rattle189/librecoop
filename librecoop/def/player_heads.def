@@ -1,0 +1,104 @@
+// Heads for the player customization menu, in menu order.
+//
+// The game lists every entityDef that starts with player_head_, so a mod or an extra .pk4 can add
+// heads with its own .def file. head_model is the model def of the head, without one the player
+// keeps the helmet that is part of the player model. The first one is the default.
+
+entityDef player_head_default {
+	"head_name"		"Marine helmet"
+}
+
+entityDef player_head_player {
+	"head_model"		"head_player"
+	"head_name"		"Marine"
+}
+
+entityDef player_head_old {
+	"head_model"		"head_old"
+	"head_name"		"Old scientist"
+}
+
+entityDef player_head_young {
+	"head_model"		"head_young"
+	"head_name"		"Young scientist"
+}
+
+entityDef player_head_pretty_old {
+	"head_model"		"head_pretty_old"
+	"head_name"		"Balding scientist"
+}
+
+entityDef player_head_bald {
+	"head_model"		"head_bald"
+	"head_name"		"Bald"
+}
+
+entityDef player_head_black {
+	"head_model"		"head_black"
+	"head_name"		"Technician"
+}
+
+entityDef player_head_asian_old {
+	"head_model"		"head_asian_old"
+	"head_name"		"Senior engineer"
+}
+
+entityDef player_head_asian_young {
+	"head_model"		"head_asian_young"
+	"head_name"		"Junior engineer"
+}
+
+entityDef player_head_surgeon {
+	"head_model"		"head_surgeon"
+	"head_name"		"Surgeon"
+}
+
+entityDef player_head_security_helmet {
+	"head_model"		"player_head_model_security_helmet"
+	"head_name"		"Security helmet"
+}
+
+entityDef player_head_security_goggles {
+	"head_model"		"player_head_model_security_goggles"
+	"head_name"		"Security goggles"
+}
+
+entityDef player_head_sarge {
+	"head_model"		"player_head_model_sarge"
+	"head_name"		"Sergeant Kelly"
+}
+
+entityDef player_head_swann {
+	"head_model"		"head_swann"
+	"head_name"		"Elliot Swann"
+}
+
+entityDef player_head_campbell {
+	"head_model"		"head_campbell"
+	"head_name"		"Jack Campbell"
+}
+
+entityDef player_head_betruger {
+	"head_model"		"head_betruger"
+	"head_name"		"Malcolm Betruger"
+}
+
+// the stock head_sarge can't be used, it refers to a blink animation that isn't in the game
+model player_head_model_sarge {
+	mesh							models/md5/heads/sarge/sarge.md5mesh
+	channel eyelids					( Ruplid Rlolid Luplid Llolid )
+
+	anim stand						models/md5/heads/sarge/sargeidle.md5anim
+	anim idle						models/md5/heads/sarge/sargeidle.md5anim
+}
+
+// the stock heads with a helmet that takes the player's color
+model player_head_model_security_helmet {
+	inherit							head_security_helmet
+	skin							skins/librecoop/heads/security_helmet
+}
+
+model player_head_model_security_goggles {
+	inherit							head_security_goggles
+	skin							skins/librecoop/heads/security_goggles
+}

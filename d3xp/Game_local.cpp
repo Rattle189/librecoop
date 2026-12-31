@@ -4561,6 +4561,11 @@ void idGameLocal::RadiusDamage( const idVec3 &origin, idEntity *inflictor, idEnt
 			continue;
 		}
 
+		// the custom head of a player would take the damage a second time
+		if ( ent->IsType( idAFAttachment::Type ) && static_cast<idAFAttachment*>(ent)->GetBody() && static_cast<idAFAttachment*>(ent)->GetBody()->IsType( idPlayer::Type ) ) {
+			continue;
+		}
+
 		// don't damage a dead player
 		if ( isMultiplayer && ent->entityNumber < MAX_CLIENTS && ent->IsType( idPlayer::Type ) && static_cast< idPlayer * >( ent )->health < 0 ) {
 			continue;

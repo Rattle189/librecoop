@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "sys/platform.h"
 #include "idlib/LangDict.h"
+#include "idlib/geometry/JointTransform.h"
 #include "framework/async/NetworkSystem.h"
 #include "framework/DeclEntityDef.h"
 #include "renderer/RenderSystem.h"
@@ -151,6 +152,10 @@ const int MAX_PDAS = 64;
 const int MAX_PDA_ITEMS = 128;
 const int STEPUP_TIME = 200;
 const int MAX_INVENTORY_ITEMS = 20;
+
+const int MAX_SKIN_COLOR = 255;						// highest value of ui_skinColor
+const char *PLAYER_HEAD_PREFIX = "player_head_";	// entityDefs with this prefix are listed in the head selector
+const float CUSTOM_HEAD_DEATH_TIME = 0.4f;			// seconds until the head disappears with the burning body
 
 
 #ifdef _D3XP
@@ -1557,6 +1562,7 @@ idPlayer::idPlayer() {
 
 	skin					= NULL;
 	powerUpSkin				= NULL;
+	customizeLight			= -1;
 	baseSkinName			= "";
 
 	numProjectilesFired		= 0;
@@ -2271,6 +2277,7 @@ Release any resources used by the player.
 ==============
 */
 idPlayer::~idPlayer() {
+	FreeCustomizeLight();
 	delete weapon.GetEntity();
 	weapon = NULL;
 #ifdef CTF
@@ -3235,6 +3242,23 @@ void idPlayer::UpdateSkinSetup( bool restart ) {
 	}
 	skin = declManager->FindSkin( baseSkinName, false );
 	assert( skin );
+
+	// custom head, needs a body skin without the built-in helmet
+	customHeadModel.Clear();
+	const idDeclEntityDef *headDef = FindHead( GetUserInfo()->GetString( "ui_playerhead" ) );
+	if ( headDef && headDef->dict.GetString( "head_model" )[ 0 ] ) {
+		const idDecl *headModelDef = declManager->FindType( DECL_MODELDEF, headDef->dict.GetString( "head_model" ), false );
+		const idDeclSkin *noHelmetSkin = declManager->FindSkin( baseSkinName + "_nohelmet", false );
+		if ( noHelmetSkin && headModelDef && headModelDef->GetState() != DS_DEFAULTED ) {
+			customHeadModel = headDef->dict.GetString( "head_model" );
+			skin = noHelmetSkin;
+		}
+	}
+
+	// custom color, the material of the skin blends between the colors with the shader parms
+	bool customColor = baseSkinName.Find( "marine_mp_custom" ) != -1;
+	SetColor( customColor ? SkinColorFromValue( GetUserInfo()->GetInt( "ui_skinColor" ) ) : idVec3( 1.0f, 1.0f, 1.0f ) );
+
 	// match the skin to a color band for scoreboard
 	if ( baseSkinName.Find( "red" ) != -1 ) {
 		colorBarIndex = 1;
@@ -3254,6 +3278,13 @@ void idPlayer::UpdateSkinSetup( bool restart ) {
 		colorBarIndex = 0;
 	}
 	colorBar = colorBarTable[ colorBarIndex ];
+	if ( customColor ) {
+		GetColor( colorBar );
+		// the crosshair name only knows the fixed colors, use the closest one
+		static const int closest[] = { 1, 4, 2, 2, 3, 1 };	// red, yellow, green, cyan, blue, magenta
+		int value = idMath::ClampInt( 0, MAX_SKIN_COLOR, GetUserInfo()->GetInt( "ui_skinColor" ) );
+		colorBarIndex = closest[ ( value * 6 + ( MAX_SKIN_COLOR + 1 ) / 2 ) / ( MAX_SKIN_COLOR + 1 ) % 6 ];
+	}
 	if ( PowerUpActive( BERSERK ) ) {
 		powerUpSkin = declManager->FindSkin( baseSkinName + "_berserk" );
 	}
@@ -3264,6 +3295,224 @@ void idPlayer::UpdateSkinSetup( bool restart ) {
 	//	powerUpSkin = declManager->FindSkin( baseSkinName + "_haste" );
 	}
 #endif
+}
+
+/*
+==============
+idPlayer::SkinColorFromValue
+
+Turns ui_skinColor (0-255) into a fully saturated color of the rainbow.
+0 is red, a third of the way is green, two thirds is blue. 255 stops just short of red.
+==============
+*/
+idVec3 idPlayer::SkinColorFromValue( int value ) {
+	float hue = idMath::ClampInt( 0, MAX_SKIN_COLOR, value ) * 6.0f / ( MAX_SKIN_COLOR + 1 );
+
+	return idVec3(	idMath::ClampFloat( 0.0f, 1.0f, idMath::Fabs( hue - 3.0f ) - 1.0f ),
+					idMath::ClampFloat( 0.0f, 1.0f, 2.0f - idMath::Fabs( hue - 2.0f ) ),
+					idMath::ClampFloat( 0.0f, 1.0f, 2.0f - idMath::Fabs( hue - 4.0f ) ) );
+}
+
+/*
+==============
+idPlayer::NumHeads
+
+Heads are the entityDefs whose name starts with PLAYER_HEAD_PREFIX, in the order they
+are declared, so more can be added by dropping another .def file in the mod.
+==============
+*/
+int idPlayer::NumHeads( void ) {
+	int count = 0;
+	for ( int i = 0; i < declManager->GetNumDecls( DECL_ENTITYDEF ); i++ ) {
+		if ( !idStr::Icmpn( declManager->DeclByIndex( DECL_ENTITYDEF, i, false )->GetName(), PLAYER_HEAD_PREFIX, strlen( PLAYER_HEAD_PREFIX ) ) ) {
+			count++;
+		}
+	}
+	return count;
+}
+
+/*
+==============
+idPlayer::HeadByIndex
+==============
+*/
+const idDeclEntityDef *idPlayer::HeadByIndex( int index ) {
+	for ( int i = 0; i < declManager->GetNumDecls( DECL_ENTITYDEF ); i++ ) {
+		if ( !idStr::Icmpn( declManager->DeclByIndex( DECL_ENTITYDEF, i, false )->GetName(), PLAYER_HEAD_PREFIX, strlen( PLAYER_HEAD_PREFIX ) ) ) {
+			if ( index-- == 0 ) {
+				return static_cast<const idDeclEntityDef *>( declManager->DeclByIndex( DECL_ENTITYDEF, i ) );
+			}
+		}
+	}
+	return NULL;
+}
+
+/*
+==============
+idPlayer::FindHead
+
+Returns NULL when the name isn't a known head. The name comes from another player's
+userinfo, so it is never used to load anything directly.
+==============
+*/
+const idDeclEntityDef *idPlayer::FindHead( const char *name ) {
+	if ( idStr::Icmpn( name, PLAYER_HEAD_PREFIX, strlen( PLAYER_HEAD_PREFIX ) ) ) {
+		return NULL;
+	}
+	return static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_ENTITYDEF, name, false ) );
+}
+
+/*
+==============
+idPlayer::RemoveCustomHead
+==============
+*/
+void idPlayer::RemoveCustomHead( void ) {
+	idAFAttachment *headEnt = head.GetEntity();
+
+	if ( headEnt ) {
+		headEnt->ClearBody();
+		headEnt->PostEventMS( &EV_Remove, 0 );
+	}
+	head = NULL;
+	copyJoints.Clear();
+	blink_anim = animator.GetAnim( "blink" );
+	attachedHeadModel.Clear();
+}
+
+/*
+==============
+idPlayer::UpdateCustomHead
+
+Attaches, swaps, shows and hides the head picked with ui_playerhead. Runs every frame because
+the head has to follow power-ups, death and map restarts. The head is a local entity on the
+server and on every client, only the userinfo goes over the network.
+==============
+*/
+void idPlayer::UpdateCustomHead( void ) {
+	idAFAttachment	*headEnt;
+	bool			visible;
+	int				i;
+
+	if ( !gameLocal.isMultiplayer ) {
+		return;
+	}
+
+	if ( attachedHeadModel.Length() && ( !head.GetEntity() || attachedHeadModel != customHeadModel ) ) {
+		RemoveCustomHead();
+	}
+	if ( !customHeadModel.Length() ) {
+		return;
+	}
+
+	headEnt = head.GetEntity();
+	if ( !headEnt ) {
+		jointHandle_t	joint, damageJoint;
+		idDict			args;
+		idVec3			origin;
+		idMat3			axis;
+
+		joint = animator.GetJointHandle( spawnArgs.GetString( "head_joint", "Shoulders" ) );
+		if ( joint == INVALID_JOINT ) {
+			return;
+		}
+
+		// hits on the head count for the body's head damage group
+		damageJoint = joint;
+		for ( i = 0; i < damageGroups.Num(); i++ ) {
+			if ( damageGroups[ i ] == "head" ) {
+				damageJoint = static_cast<jointHandle_t>( i );
+				break;
+			}
+		}
+
+		args.Set( "clientside", "1" );	// never sent over the network
+		headEnt = static_cast<idAFAttachment *>( gameLocal.SpawnEntityType( idAFAttachment::Type, &args, true ) );
+		if ( !headEnt ) {
+			return;
+		}
+		headEnt->SetBody( this, customHeadModel, damageJoint );
+		headEnt->SetCombatModel();
+		head = headEnt;
+		attachedHeadModel = customHeadModel;
+
+		animator.GetJointTransform( joint, gameLocal.time, origin, axis );
+		headEnt->SetOrigin( renderEntity.origin + ( origin + modelOffset ) * renderEntity.axis );
+
+		// binding keeps the current angle between the head and the joint, and the player can be in
+		// the middle of any animation. The head is upright in the first frame of the idle animation,
+		// so start with how far the joint has turned away from that.
+		idMat3 uprightAxis = axis;
+		const idAnim *idleAnim = animator.ModelDef()->GetAnim( animator.GetAnim( "idle" ) );
+		if ( idleAnim ) {
+			int numJoints = animator.NumJoints();
+			idJointMat *joints = ( idJointMat * )_alloca16( numJoints * sizeof( joints[ 0 ] ) );
+			gameEdit->ANIM_CreateAnimFrame( animator.ModelHandle(), idleAnim->MD5Anim( 0 ), numJoints, joints, 1, vec3_origin, false );
+			uprightAxis = joints[ joint ].ToMat3();
+		}
+		headEnt->SetAxis( uprightAxis.Transpose() * axis * renderEntity.axis );
+		headEnt->BindToJoint( this, joint, true );
+
+		headEnt->GetRenderEntity()->suppressSurfaceInViewID = entityNumber + 1;
+		headEnt->GetRenderEntity()->noSelfShadow = true;
+
+		idAnimator *headAnimator = headEnt->GetAnimator();
+		int idle = headAnimator->GetAnim( "idle" );
+		if ( idle ) {
+			headAnimator->CycleAnim( ANIMCHANNEL_ALL, idle, gameLocal.time, 0 );
+		}
+		blink_anim = headAnimator->GetAnim( "blink" );
+
+		// make the head look where the body looks
+		static const char *lookJoints[] = { "neckcontrol", "headcontrol", NULL };
+		copyJoints.Clear();
+		for ( i = 0; lookJoints[ i ]; i++ ) {
+			copyJoints_t copyJoint;
+			copyJoint.mod = JOINTMOD_LOCAL_OVERRIDE;
+			copyJoint.from = animator.GetJointHandle( lookJoints[ i ] );
+			copyJoint.to = headAnimator->GetJointHandle( lookJoints[ i ] );
+			if ( copyJoint.from != INVALID_JOINT && copyJoint.to != INVALID_JOINT ) {
+				copyJoints.Append( copyJoint );
+			}
+		}
+	}
+
+	// heads can use the player's color in their material
+	idVec3 headColor;
+	headEnt->GetColor( headColor );
+	if ( headColor != colorBar ) {
+		headEnt->SetColor( colorBar );
+	}
+
+	// the power-up skins bring their own helmet, and the stock heads can't burn away with the body
+	visible = !fl.hidden && !powerUpSkin;
+	if ( doingDeathSkin && gameLocal.time * 0.001f - renderEntity.shaderParms[ SHADERPARM_TIME_OF_DEATH ] > CUSTOM_HEAD_DEATH_TIME ) {
+		visible = false;
+	}
+	if ( visible == headEnt->IsHidden() ) {
+		if ( visible ) {
+			headEnt->Show();
+		} else {
+			headEnt->Hide();
+		}
+	}
+}
+
+/*
+==============
+idPlayer::HeadSkin
+
+Some of the heads rely on the skin from their model def.
+==============
+*/
+const idDeclSkin *idPlayer::HeadSkin( void ) {
+	if ( influenceSkin ) {
+		return influenceSkin;
+	}
+	if ( attachedHeadModel.Length() && head.GetEntity() && head.GetEntity()->GetAnimator()->ModelDef() ) {
+		return head.GetEntity()->GetAnimator()->ModelDef()->GetDefaultSkin();
+	}
+	return NULL;
 }
 
 /*
@@ -7973,6 +8222,8 @@ void idPlayer::Think( void ) {
 
 	EvaluateControls();
 
+	UpdateCustomHead();
+
 	if ( !af.IsActive() ) {
 		AdjustBodyAngles();
 		CopyJointsFromBodyToHead();
@@ -8089,11 +8340,7 @@ void idPlayer::Think( void ) {
 	}
 
 	if ( headRenderEnt ) {
-		if ( influenceSkin ) {
-			headRenderEnt->customSkin = influenceSkin;
-		} else {
-			headRenderEnt->customSkin = NULL;
-		}
+		headRenderEnt->customSkin = HeadSkin();
 	}
 
 	if ( gameLocal.isMultiplayer || g_showPlayerShadow.GetBool() ) {
@@ -9360,6 +9607,62 @@ renderView_t *idPlayer::GetRenderView( void ) {
 
 /*
 ==================
+idPlayer::CustomizeView
+
+Looks at the front of the player and keeps them on the left, the customization menu is on the right.
+Lights them too, most maps are too dark to judge a color.
+==================
+*/
+void idPlayer::CustomizeView( void ) {
+	idVec3		focus, view;
+	idMat3		axis;
+	trace_t		trace;
+	idBounds	bounds( idVec3( -4, -4, -4 ), idVec3( 4, 4, 4 ) );
+
+	focus = physicsObj.GetOrigin() - physicsObj.GetGravityNormal() * 44.0f;
+	axis = idAngles( 0.0f, viewAngles.yaw + 205.0f, 0.0f ).ToMat3() * physicsObj.GetGravityAxis();
+	view = focus - axis[ 0 ] * 80.0f - axis[ 1 ] * 26.0f;
+	gameLocal.clip.TraceBounds( trace, focus, view, bounds, MASK_SOLID, this );
+
+	renderView->vieworg = trace.endpos;
+	renderView->viewaxis = axis;
+	renderView->viewID = 0;
+
+	// only this client sees the light
+	renderLight_t light;
+	memset( &light, 0, sizeof( light ) );
+	light.axis = mat3_identity;
+	light.origin = trace.endpos + axis[ 1 ] * 30.0f + axis[ 2 ] * 30.0f;
+	light.lightRadius.Set( 220.0f, 220.0f, 220.0f );
+	light.pointLight = true;
+	light.noShadows = true;
+	light.shader = declManager->FindMaterial( "lights/defaultPointLight" );
+	light.shaderParms[ SHADERPARM_RED ] = 0.9f;
+	light.shaderParms[ SHADERPARM_GREEN ] = 0.9f;
+	light.shaderParms[ SHADERPARM_BLUE ] = 0.9f;
+	light.shaderParms[ SHADERPARM_ALPHA ] = 1.0f;
+	light.shaderParms[ SHADERPARM_TIMESCALE ] = 1.0f;
+	if ( customizeLight == -1 ) {
+		customizeLight = gameRenderWorld->AddLightDef( &light );
+	} else {
+		gameRenderWorld->UpdateLightDef( customizeLight, &light );
+	}
+}
+
+/*
+==================
+idPlayer::FreeCustomizeLight
+==================
+*/
+void idPlayer::FreeCustomizeLight( void ) {
+	if ( customizeLight != -1 ) {
+		gameRenderWorld->FreeLightDef( customizeLight );
+		customizeLight = -1;
+	}
+}
+
+/*
+==================
 idPlayer::CalculateRenderView
 
 create the renderView for the current tic
@@ -9368,6 +9671,11 @@ create the renderView for the current tic
 void idPlayer::CalculateRenderView( void ) {
 	int i;
 	float range;
+
+	bool customizing = entityNumber == gameLocal.localClientNum && gameLocal.mpGame.IsCustomizing() && !spectating && health > 0;
+	if ( !customizing ) {
+		FreeCustomizeLight();
+	}
 
 	if ( !renderView ) {
 		renderView = new renderView_t;
@@ -9409,6 +9717,8 @@ void idPlayer::CalculateRenderView( void ) {
 				// allow the right player view weapons
 				renderView->viewID = entityNumber + 1;
 			}
+		} else if ( customizing ) {
+			CustomizeView();
 		} else if ( pm_thirdPerson.GetBool() ) {
 			OffsetThirdPersonView( pm_thirdPersonAngle.GetFloat(), pm_thirdPersonRange.GetFloat(), pm_thirdPersonHeight.GetFloat(), pm_thirdPersonClip.GetBool() );
 		} else if ( pm_thirdPersonDeath.GetBool() ) {
@@ -10110,8 +10420,13 @@ void idPlayer::ClientPredictionThink( void ) {
 		RouteGuiMouse( gui );
 	}
 
+	UpdateCustomHead();
+
 	if ( !af.IsActive() && IsPhysicsFrameClientside() ) {
 		AdjustBodyAngles();
+		if ( attachedHeadModel.Length() ) {
+			CopyJointsFromBodyToHead();
+		}
 	}
 
 	if ((!isLagged && !CanHaveClientsideMovement()) || (gameLocal.isNewFrame && CanHaveClientsideMovement())) {
@@ -10186,11 +10501,7 @@ void idPlayer::ClientPredictionThink( void ) {
 	}
 
 	if ( headRenderEnt ) {
-		if ( influenceSkin ) {
-			headRenderEnt->customSkin = influenceSkin;
-		} else {
-			headRenderEnt->customSkin = NULL;
-		}
+		headRenderEnt->customSkin = HeadSkin();
 	}
 
 	if ( gameLocal.isMultiplayer || g_showPlayerShadow.GetBool() ) {

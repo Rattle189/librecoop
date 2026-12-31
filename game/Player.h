@@ -441,6 +441,8 @@ public:
 	idVec3					GetEyePosition( void ) const;
 	void					GetViewPos( idVec3 &origin, idMat3 &axis ) const;
 	void					OffsetThirdPersonView( float angle, float range, float height, bool clip );
+	void					CustomizeView( void );
+	void					FreeCustomizeLight( void );
 
 	bool					Give( const char *statname, const char *value );
 	bool					GiveItem( idItem *item );
@@ -551,6 +553,12 @@ public:
 
 	void					UpdateSkinSetup( bool restart );
 
+	// player customization
+	static idVec3			SkinColorFromValue( int value );
+	static int				NumHeads( void );
+	static const idDeclEntityDef *	HeadByIndex( int index );
+	static const idDeclEntityDef *	FindHead( const char *name );
+
 	bool					OnLadder( void ) const;
 
 	virtual	void			UpdatePlayerIcons( void );
@@ -630,6 +638,10 @@ private:
 	const idDeclSkin *		skin;
 	const idDeclSkin *		powerUpSkin;
 	idStr					baseSkinName;
+
+	idStr					customHeadModel;		// head model picked with ui_playerhead, empty for the built-in helmet
+	idStr					attachedHeadModel;		// head model that is attached right now
+	qhandle_t				customizeLight;			// lights the player while the customization menu is open
 
 	int						numProjectilesFired;	// number of projectiles fired
 	int						numProjectileHits;		// number of hits on mobs
@@ -738,6 +750,9 @@ private:
 	void					Move( void );
 	void					UpdatePowerUps( void );
 	void					UpdateDeathSkin( bool state_hitch );
+	void					UpdateCustomHead( void );
+	void					RemoveCustomHead( void );
+	const idDeclSkin *		HeadSkin( void );
 	void					ClearPowerup( int i );
 	void					SetSpectateOrigin( void );
 

@@ -1,0 +1,332 @@
+// Player color and head, opened from the color tiles of the in-game menu or with customizePlayer.
+// The game shows the player behind it, see idPlayer::CustomizeView.
+
+windowDef Desktop
+{
+	rect		0, 0, 640, 480
+	backcolor	0, 0, 0, 0
+	visible		1
+	menugui		1
+
+	// Keep the 4:3 shape in the middle of a wide screen with an anchor (4 is the center) instead of
+	// the automatic scaling of menus. dhewm3 1.5.5 misplaces clicks on sliders with the latter.
+	scaleto43	0
+	cstAnchor	4
+
+	onESC {
+		set "cmd" "close" ;
+	}
+
+	windowDef Panel
+	{
+		rect		390, 90, 220, 300
+		backcolor	0.02, 0.05, 0.06, 0.85
+		bordersize	1
+		bordercolor	0.4, 0.7, 0.75, 0.6
+
+		windowDef Title
+		{
+			rect		0, 10, 220, 20
+			text		"CUSTOMIZE PLAYER"
+			font		"fonts/bank"
+			textscale	0.32
+			textalign	1
+			forecolor	0.8, 1, 1, 1
+			noevents	1
+		}
+
+		windowDef ColorTitle
+		{
+			rect		15, 42, 190, 16
+			text		"Color"
+			font		"fonts/bank"
+			textscale	0.25
+			forecolor	0.6, 0.9, 1, 1
+			noevents	1
+		}
+
+		windowDef ColorNone
+		{
+			rect		15, 62, 62, 20
+			backcolor	0.35, 0.36, 0.3, 1
+			text		"None"
+			font		"fonts/an"
+			textscale	0.22
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			bordersize	1
+			bordercolor	0, 0, 0, 1
+
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; mpSkin skins/characters/player/marine_mp" ;
+			}
+
+			windowDef ColorNoneSelected
+			{
+				rect		0, 0, 62, 20
+				bordersize	2
+				bordercolor	1, 1, 1, 1
+				visible		"gui::selected"
+				noevents	1
+			}
+		}
+
+		windowDef ColorRed
+		{
+			rect		79, 62, 62, 20
+			backcolor	0.7, 0.12, 0.05, 1
+			text		"Red"
+			font		"fonts/an"
+			textscale	0.22
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			bordersize	1
+			bordercolor	0, 0, 0, 1
+
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; mpSkin skins/characters/player/marine_mp_red" ;
+			}
+
+			windowDef ColorRedSelected
+			{
+				rect		0, 0, 62, 20
+				bordersize	2
+				bordercolor	1, 1, 1, 1
+				visible		"gui::selected_red"
+				noevents	1
+			}
+		}
+
+		windowDef ColorBlue
+		{
+			rect		143, 62, 62, 20
+			backcolor	0.1, 0.3, 0.65, 1
+			text		"Blue"
+			font		"fonts/an"
+			textscale	0.22
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			bordersize	1
+			bordercolor	0, 0, 0, 1
+
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; mpSkin skins/characters/player/marine_mp_blue" ;
+			}
+
+			windowDef ColorBlueSelected
+			{
+				rect		0, 0, 62, 20
+				bordersize	2
+				bordercolor	1, 1, 1, 1
+				visible		"gui::selected_blue"
+				noevents	1
+			}
+		}
+
+		windowDef ColorGreen
+		{
+			rect		15, 86, 62, 20
+			backcolor	0.05, 0.5, 0.12, 1
+			text		"Green"
+			font		"fonts/an"
+			textscale	0.22
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			bordersize	1
+			bordercolor	0, 0, 0, 1
+
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; mpSkin skins/characters/player/marine_mp_green" ;
+			}
+
+			windowDef ColorGreenSelected
+			{
+				rect		0, 0, 62, 20
+				bordersize	2
+				bordercolor	1, 1, 1, 1
+				visible		"gui::selected_green"
+				noevents	1
+			}
+		}
+
+		windowDef ColorYellow
+		{
+			rect		79, 86, 62, 20
+			backcolor	0.75, 0.65, 0.05, 1
+			text		"Yellow"
+			font		"fonts/an"
+			textscale	0.22
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			bordersize	1
+			bordercolor	0, 0, 0, 1
+
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; mpSkin skins/characters/player/marine_mp_yellow" ;
+			}
+
+			windowDef ColorYellowSelected
+			{
+				rect		0, 0, 62, 20
+				bordersize	2
+				bordercolor	1, 1, 1, 1
+				visible		"gui::selected_yellow"
+				noevents	1
+			}
+		}
+
+		windowDef ColorCustom
+		{
+			rect		143, 86, 62, 20
+			background	"gui/librecoop/rainbow"
+			matcolor	0.7, 0.7, 0.7, 1
+			text		"Custom"
+			font		"fonts/an"
+			textscale	0.22
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			bordersize	1
+			bordercolor	0, 0, 0, 1
+
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; mpSkin skins/characters/player/marine_mp_custom" ;
+			}
+
+			windowDef ColorCustomSelected
+			{
+				rect		0, 0, 62, 20
+				bordersize	2
+				bordercolor	1, 1, 1, 1
+				visible		"gui::selected_custom"
+				noevents	1
+			}
+		}
+
+		windowDef ColorSlider
+		{
+			rect		15, 118, 190, 24
+			visible		"gui::selected_custom"
+
+			windowDef ColorStrip
+			{
+				rect		4, 4, 182, 16
+				background	"gui/librecoop/rainbow"
+				matcolor	1, 1, 1, 1
+				noevents	1
+			}
+
+			sliderDef ColorPrimary
+			{
+				rect		0, 0, 190, 24
+				forecolor	1, 1, 1, 1
+				hovercolor	1, 1, 1, 1
+				matcolor	1, 1, 1, 1
+				low			0
+				high		255
+				step		1
+				thumbShader	"gui/librecoop/slider"
+				cvar		"ui_skinColor"
+			}
+		}
+
+		windowDef HeadTitle
+		{
+			rect		15, 154, 190, 16
+			text		"Head"
+			font		"fonts/bank"
+			textscale	0.25
+			forecolor	0.6, 0.9, 1, 1
+			noevents	1
+		}
+
+		windowDef HeadPrevious
+		{
+			rect		15, 174, 24, 20
+			backcolor	0.1, 0.2, 0.22, 1
+			text		"<"
+			font		"fonts/bank"
+			textscale	0.25
+			textalign	1
+			textaligny	-2
+			forecolor	0.8, 1, 1, 1
+			bordersize	1
+			bordercolor	0.4, 0.7, 0.75, 0.6
+
+			onMouseEnter {
+				set "backcolor" "0.2 0.4 0.44 1" ;
+			}
+			onMouseExit {
+				set "backcolor" "0.1 0.2 0.22 1" ;
+			}
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; previousHead" ;
+			}
+		}
+
+		windowDef HeadName
+		{
+			rect		39, 174, 142, 20
+			text		"gui::head_name"
+			font		"fonts/an"
+			textscale	0.25
+			textalign	1
+			textaligny	-2
+			forecolor	1, 1, 1, 1
+			noevents	1
+		}
+
+		windowDef HeadNext
+		{
+			rect		181, 174, 24, 20
+			backcolor	0.1, 0.2, 0.22, 1
+			text		">"
+			font		"fonts/bank"
+			textscale	0.25
+			textalign	1
+			textaligny	-2
+			forecolor	0.8, 1, 1, 1
+			bordersize	1
+			bordercolor	0.4, 0.7, 0.75, 0.6
+
+			onMouseEnter {
+				set "backcolor" "0.2 0.4 0.44 1" ;
+			}
+			onMouseExit {
+				set "backcolor" "0.1 0.2 0.22 1" ;
+			}
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; nextHead" ;
+			}
+		}
+
+		windowDef Done
+		{
+			rect		70, 265, 80, 22
+			backcolor	0.1, 0.2, 0.22, 1
+			text		"Done"
+			font		"fonts/bank"
+			textscale	0.25
+			textalign	1
+			textaligny	-2
+			forecolor	0.8, 1, 1, 1
+			bordersize	1
+			bordercolor	0.4, 0.7, 0.75, 0.6
+
+			onMouseEnter {
+				set "backcolor" "0.2 0.4 0.44 1" ;
+			}
+			onMouseExit {
+				set "backcolor" "0.1 0.2 0.22 1" ;
+			}
+			onAction {
+				set "cmd" "play guisounds_menuclickup ; close" ;
+			}
+		}
+	}
+}

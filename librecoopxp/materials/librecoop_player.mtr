@@ -1,0 +1,209 @@
+// Heads whose helmet takes the player's color. The masks mark the painted parts of the stock
+// textures. A player without a color (0.25 gray) keeps the stock look.
+// The extra green matches the paint of the armor, where red is a bit orange and blue a bit cyan.
+
+models/librecoop/heads/security_helmet
+{
+	noSelfShadow
+	unsmoothedTangents
+	metal
+	clamp
+	noOverlays
+
+	diffusemap	models/monsters/zsecurity/zsechead2.tga
+	bumpmap		models/monsters/zsecurity/zsechead2_local.tga
+	specularmap	models/monsters/zsecurity/zsechead2_s.tga
+
+	{
+		if		( parm0 != 0.25 ) || ( parm1 != 0.25 ) || ( parm2 != 0.25 )
+		blend	diffusemap
+		map		models/librecoop/heads/security_helmet_paint.tga
+		red		parm0 * 0.36
+		green	parm1 * 0.36 + parm0 * 0.04 + parm2 * 0.12
+		blue	parm2 * 0.36
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+}
+
+models/librecoop/heads/security_goggles
+{
+	noSelfShadow
+	unsmoothedTangents
+	metal
+	clamp
+
+	diffusemap	models/monsters/zsecurity/zsechead3.tga
+	bumpmap		addnormals(models/monsters/zsecurity/zsechead3_local.tga, heightmap(models/monsters/zsecurity/zsechead3_h.tga, 4 ) )
+	specularmap	models/monsters/zsecurity/zsechead3_s.tga
+
+	{
+		if		( parm0 != 0.25 ) || ( parm1 != 0.25 ) || ( parm2 != 0.25 )
+		blend	diffusemap
+		map		models/librecoop/heads/security_goggles_paint.tga
+		red		parm0 * 0.36
+		green	parm1 * 0.36 + parm0 * 0.04 + parm2 * 0.12
+		blue	parm2 * 0.36
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+}
+
+models/librecoop/heads/engineer_helmet
+{
+	noSelfShadow
+	unsmoothedTangents
+
+	diffusemap	models/characters/player_character/helmet/cine_helmet_d.tga
+	bumpmap		addnormals(models/characters/player_character/helmet/cine_helmet_local.tga, heightmap(models/characters/player_character/helmet/cine_helmet_h.tga, 2 ) )
+	specularmap	models/characters/player_character/helmet/cine_helmet_s.tga
+
+	{
+		if		( parm0 != 0.25 ) || ( parm1 != 0.25 ) || ( parm2 != 0.25 )
+		blend	diffusemap
+		map		models/librecoop/heads/engineer_helmet_paint.tga
+		red		parm0 * 0.36
+		green	parm1 * 0.36 + parm0 * 0.04 + parm2 * 0.12
+		blue	parm2 * 0.36
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+}
+
+// Player armor in any color.
+//
+// Doom 3 comes with the same armor painted red (1), blue (2) and green (4). Everything but the
+// paint is identical in those textures, so the paint can be mixed per color channel: the texture
+// where the channel is bright gets the player's color (parm0-2), a texture where the channel is
+// dark gets the rest. The parts that aren't painted always add up to the original texture.
+
+models/characters/male_npc/marine/mp_custom
+{
+	noSelfShadow
+	unsmoothedTangents
+	metal
+	forceOverlays
+	collision
+	clamp
+
+	{	// burning corpse effect
+		if	parm7
+		blend	gl_zero, gl_one
+		map		models/monsters/spectre/dis2.tga
+		alphaTest	0.05 + 1.7 * (time - parm7)
+	}
+
+	bumpmap		addnormals(models/characters/male_npc/marine/marine_local.tga, heightmap(models/characters/male_npc/marine/marine_h.tga, 5 ) )
+
+	{
+		blend	diffusemap
+		map		models/characters/male_npc/marine/mp1.tga
+		red		parm0
+		green	1 - parm1
+		blue	1 - parm2
+	}
+
+	{
+		blend	diffusemap
+		map		models/characters/male_npc/marine/mp4.tga
+		red		0
+		green	parm1
+		blue	0
+	}
+
+	{
+		blend	diffusemap
+		map		models/characters/male_npc/marine/mp2.tga
+		red		1 - parm0
+		green	0
+		blue	parm2
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+
+	specularmap	models/characters/male_npc/marine/mp1_s.tga
+}
+
+models/characters/male_npc/marine/h_mp_custom
+{
+	noSelfShadow
+	unsmoothedTangents
+	metal
+	forceOverlays
+	collision
+	clamp
+
+	{	// burning corpse effect
+		if	parm7
+		blend	gl_zero, gl_one
+		map		models/monsters/spectre/dis2.tga
+		alphaTest	0.05 + 1.7 * (time - parm7)
+	}
+
+	bumpmap		models/characters/sarge2/helmet_local.tga
+
+	{
+		blend	diffusemap
+		map		models/characters/male_npc/marine/h_mp1.tga
+		red		parm0
+		green	1 - parm1
+		blue	1 - parm2
+	}
+
+	{
+		blend	diffusemap
+		map		models/characters/male_npc/marine/h_mp4.tga
+		red		0
+		green	parm1
+		blue	0
+	}
+
+	{
+		blend	diffusemap
+		map		models/characters/male_npc/marine/h_mp2.tga
+		red		1 - parm0
+		green	0
+		blue	parm2
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+
+	specularmap	models/characters/male_npc/marine/h_mp1_s.tga
+}
+
+gui/librecoop/rainbow
+{
+	{
+		blend	blend
+		map		guis/assets/librecoop/rainbow.tga
+		colored
+		clamp
+		nopicmip
+	}
+}
+
+gui/librecoop/slider
+{
+	{
+		blend	blend
+		map		guis/assets/librecoop/slider.tga
+		colored
+		clamp
+		nopicmip
+	}
+}
