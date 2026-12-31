@@ -179,6 +179,10 @@ public:
 	static void		ForceReady_f( const idCmdArgs &args );
 	static void		DropWeapon_f( const idCmdArgs &args );
 	static void		MessageMode_f( const idCmdArgs &args );
+	static void		CustomizePlayer_f( const idCmdArgs &args );
+
+					// true while the local player has the customization menu open
+	bool			IsCustomizing( void ) const { return currentMenu == 3; }
 	static void		VoiceChat_f( const idCmdArgs &args );
 	static void		VoiceChatTeam_f( const idCmdArgs &args );
 
@@ -304,7 +308,8 @@ private:
 	idUserInterface *mainGui;				// ready / nick / votes etc.
 	idListGUI		*mapList;
 	idUserInterface *msgmodeGui;			// message mode
-	int				currentMenu;			// 0 - none, 1 - mainGui, 2 - msgmodeGui
+	idUserInterface *customizeGui;			// player color and head
+	int				currentMenu;			// 0 - none, 1 - mainGui, 2 - msgmodeGui, 3 - customizeGui
 	int				nextMenu;				// if 0, will do mainGui
 	bool			bCurrentMenuMsg;		// send menu state updates to server
 
@@ -364,6 +369,9 @@ private:
 	// when clients disconnect or join spectate during game, check if we need to end the game
 	void			CheckAbortGame( void );
 	void			MessageMode( const idCmdArgs &args );
+	void			OpenCustomizeMenu( void );
+	void			UpdateCustomizeGui( void );
+	void			CycleHead( int step );
 	void			DisableMenu( void );
 	void			SetMapShot( void );
 	// scores in TDM

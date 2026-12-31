@@ -1,0 +1,180 @@
+// Player skins for the customization menu.
+//
+// marine_mp_custom takes its color from ui_skinColor.
+// The _nohelmet skins hide the helmet that is part of the player model, for players who
+// picked another head with ui_playerhead. Every color in ui_skinArgs needs one.
+
+skin skins/characters/player/marine_mp_custom {
+	models/characters/sarge2/helmet models/characters/male_npc/marine/h_mp_custom
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp_custom
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_custom_berserk {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp_custom
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker models/items/powerups/berserker_collide
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_custom_invuln {
+	models/characters/sarge2/helmet models/characters/male_npc/marine/h_mp_custom
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp_custom
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom models/items/powerups/atom_green
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_red_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp1
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_blue_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp2
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_yellow_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp3
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_green_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp4
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_purple_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine2/mp6
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_grey_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine2/mp7
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_orange_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine2/mp8
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
+skin skins/characters/player/marine_mp_custom_nohelmet {
+	models/characters/sarge2/helmet textures/common/nodraw
+	models/characters/male_npc/marine/marine models/characters/male_npc/marine/mp_custom
+	models/items/powerups/blite1 textures/common/nodraw
+	models/items/powerups/blite2 textures/common/nodraw
+	models/items/powerups/blite3 textures/common/nodraw
+	models/items/powerups/berserkerfx textures/common/nodraw
+	models/items/powerups/berserkerflame1 textures/common/nodraw
+	models/items/powerups/berserker textures/common/nodraw
+	models/items/powerups/atom textures/common/nodraw
+	models/monsters/skeleton/skeleton01 textures/common/nodraw
+	models/monsters/skeleton/skeleton01head textures/common/nodraw
+	models/characters/male_npc/marine/stump textures/common/nodraw
+}
+
