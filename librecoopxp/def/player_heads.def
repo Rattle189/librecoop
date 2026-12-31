@@ -8,6 +8,11 @@ entityDef player_head_default {
 	"head_name"		"Marine helmet"
 }
 
+entityDef player_head_engineer_helmet {
+	"head_model"		"player_head_model_engineer_helmet"
+	"head_name"		"Engineer helmet"
+}
+
 entityDef player_head_player {
 	"head_model"		"head_player"
 	"head_name"		"Marine"
@@ -54,12 +59,12 @@ entityDef player_head_surgeon {
 }
 
 entityDef player_head_security_helmet {
-	"head_model"		"head_security_helmet"
+	"head_model"		"player_head_model_security_helmet"
 	"head_name"		"Security helmet"
 }
 
 entityDef player_head_security_goggles {
-	"head_model"		"head_security_goggles"
+	"head_model"		"player_head_model_security_goggles"
 	"head_name"		"Security goggles"
 }
 
@@ -90,4 +95,20 @@ model player_head_model_sarge {
 
 	anim stand						models/md5/heads/sarge/sargeidle.md5anim
 	anim idle						models/md5/heads/sarge/sargeidle.md5anim
+}
+
+// the stock heads with a helmet that takes the player's color
+model player_head_model_security_helmet {
+	inherit							head_security_helmet
+	skin							skins/librecoop/heads/security_helmet
+}
+
+model player_head_model_security_goggles {
+	inherit							head_security_goggles
+	skin							skins/librecoop/heads/security_goggles
+}
+
+model player_head_model_engineer_helmet {
+	inherit							headXP_helmet
+	skin							skins/librecoop/heads/engineer_helmet
 }

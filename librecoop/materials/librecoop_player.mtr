@@ -1,3 +1,60 @@
+// Heads whose helmet takes the player's color. The masks mark the painted parts of the stock
+// textures. A player without a color (0.25 gray) keeps the stock look.
+// The extra green matches the paint of the armor, where red is a bit orange and blue a bit cyan.
+
+models/librecoop/heads/security_helmet
+{
+	noSelfShadow
+	unsmoothedTangents
+	metal
+	clamp
+	noOverlays
+
+	diffusemap	models/monsters/zsecurity/zsechead2.tga
+	bumpmap		models/monsters/zsecurity/zsechead2_local.tga
+	specularmap	models/monsters/zsecurity/zsechead2_s.tga
+
+	{
+		if		( parm0 != 0.25 ) || ( parm1 != 0.25 ) || ( parm2 != 0.25 )
+		blend	diffusemap
+		map		models/librecoop/heads/security_helmet_paint.tga
+		red		parm0 * 0.36
+		green	parm1 * 0.36 + parm0 * 0.04 + parm2 * 0.12
+		blue	parm2 * 0.36
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+}
+
+models/librecoop/heads/security_goggles
+{
+	noSelfShadow
+	unsmoothedTangents
+	metal
+	clamp
+
+	diffusemap	models/monsters/zsecurity/zsechead3.tga
+	bumpmap		addnormals(models/monsters/zsecurity/zsechead3_local.tga, heightmap(models/monsters/zsecurity/zsechead3_h.tga, 4 ) )
+	specularmap	models/monsters/zsecurity/zsechead3_s.tga
+
+	{
+		if		( parm0 != 0.25 ) || ( parm1 != 0.25 ) || ( parm2 != 0.25 )
+		blend	diffusemap
+		map		models/librecoop/heads/security_goggles_paint.tga
+		red		parm0 * 0.36
+		green	parm1 * 0.36 + parm0 * 0.04 + parm2 * 0.12
+		blue	parm2 * 0.36
+	}
+
+	{	// the renderer draws the last of several diffuse stages twice, so end with an empty one
+		blend	diffusemap
+		map		_black
+	}
+}
+
 // Player armor in any color.
 //
 // Doom 3 comes with the same armor painted red (1), blue (2) and green (4). Everything but the

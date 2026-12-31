@@ -118,3 +118,12 @@ skin skins/characters/player/marine_mp_custom_nohelmet {
 	models/characters/male_npc/marine/stump textures/common/nodraw
 }
 
+// heads whose helmet takes the player's color
+skin skins/librecoop/heads/security_helmet {
+	models/monsters/zsecurity/zsechead2 models/librecoop/heads/security_helmet
+}
+
+skin skins/librecoop/heads/security_goggles {
+	models/monsters/zsecurity/zsechead3 models/librecoop/heads/security_goggles
+}
+
